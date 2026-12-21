@@ -429,3 +429,20 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(render, 100)); else setTimeout(render, 100);
 })();
+
+// ---- Journal sur petit ecran : les listes, rappels et conversations defilent (pas la chambre derriere) ----
+(() => {
+  const css = document.createElement('style');
+  css.textContent = '#journal{overscroll-behavior:contain}' +
+    '#journal #vList:not([hidden]),#journal #vRem:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}' +
+    '#journal .log{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}' +
+    '#journal .rem{overflow:visible}' +
+    '@media(max-width:960px){html.jOpen,html.jOpen body{overflow:hidden;height:100%;overscroll-behavior:none}}';
+  document.head.appendChild(css);
+  function watch() {
+    const j = document.getElementById('journal'); if (!j) return;
+    const upd = () => document.documentElement.classList.toggle('jOpen', j.classList.contains('on'));
+    new MutationObserver(upd).observe(j, { attributes: true, attributeFilter: ['class'] }); upd();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else setTimeout(watch, 0);
+})();

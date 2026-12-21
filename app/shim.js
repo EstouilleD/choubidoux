@@ -8,7 +8,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'choubi-web-auth' }
 });
 const supa = () => sb;
-const WEB_VERSION = '0.4.2';
+const WEB_VERSION = '0.4.2.12212102';
 
 // ---- Connexion : obligatoire sur le web (on retrouve ses choubidoux avec son email) ----
 let readyResolve; const ready = new Promise(r => { readyResolve = r; });
@@ -34,6 +34,25 @@ const LT = L ? {
   badMail: 'This address doesn\'t look valid.', wait: 'One moment…', err: 'Oops, the server isn\'t answering. Try again in a moment.',
   legal: 'By continuing, you accept the <a href="../conditions.html" target="_blank">terms</a> and the <a href="../confidentialite.html" target="_blank">privacy policy</a>. For ages 18 and over.'
 };
+// Tant que la sauvegarde du compte n'est pas arrivee, on cache la chambre
+// (sinon on voit un instant l'ecran du nouveau joueur avant ses choubidoux)
+let loader = null;
+function showLoader() {
+  if (loader) return;
+  loader = document.createElement('div');
+  loader.id = 'webLoad';
+  loader.style.cssText = 'position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#fbf7f2;font-family:Figtree,system-ui,sans-serif;color:#3a2e3f;transition:opacity .35s';
+  loader.innerHTML = '<div style="text-align:center"><img src="icon.png" alt="" style="width:88px;height:88px;object-fit:contain;animation:wlb 1.2s ease-in-out infinite"><p style="margin:10px 0 0;opacity:.75">' +
+    (L ? 'Tes choubidoux arrivent…' : 'Your fluffies are on their way…') + '</p></div><style>@keyframes wlb{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}</style>';
+  const mount = () => document.body.appendChild(loader);
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  setTimeout(hideLoader, 12000);   // filet de securite
+}
+function hideLoader() {
+  if (!loader) return;
+  const l = loader; loader = null;
+  l.style.opacity = '0'; setTimeout(() => l.remove(), 400);
+}
 function showLogin() {
   const css = document.createElement('style');
   css.textContent = '#webLogin{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:#fbf7f2;font-family:Figtree,system-ui,sans-serif;color:#3a2e3f}' +
@@ -75,14 +94,14 @@ function showLogin() {
       const { data, error } = await sb.auth.verifyOtp({ email, token: $('wlNum').value.replace(/\D/g, ''), type: 'email' });
       busy(f, false);
       if (error || !data || !data.session) { $('wlMsg').textContent = LT.bad; return; }
-      session = data.session; ov.remove(); readyResolve(session);
+      session = data.session; showLoader(); ov.remove(); readyResolve(session);
     }
   });
   ov.addEventListener('click', e => { if (e.target.id === 'wlBack') { $('wlCode').hidden = true; $('wlMail').hidden = false; $('wlMsg').textContent = ''; } });
 }
 sb.auth.getSession().then(({ data }) => {
   const s = data && data.session;
-  if (s && !s.user.is_anonymous) { session = s; readyResolve(s); } else showLogin();
+  if (s && !s.user.is_anonymous) { session = s; showLoader(); readyResolve(s); } else showLogin();
 }).catch(showLogin);
 
 // ---- Reponses du serveur (meme logique que main.js) ----
@@ -127,6 +146,7 @@ const H = {
     if (error) throw new Error(error.message);
     seenAt = data ? data.updated_at : null;
     if (!opened) { opened = true; track('app_open', { lang: navigator.language, version: WEB_VERSION }); }
+    setTimeout(hideLoader, 1200);   // le temps que la page fusionne et affiche la sauvegarde
     return data ? data.state : null;
   },
   'db:set': async (state) => {
