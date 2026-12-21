@@ -40,11 +40,11 @@
       <div class="ico" style="left:4%;top:49%"><svg viewBox="0 0 40 48"><path d="M7 12h26l-3 32H10z" fill="#e8eef7"/><path d="M4 9h32" stroke="#c9d4e6" stroke-width="3" stroke-linecap="round"/><path d="M15 5h10" stroke="#c9d4e6" stroke-width="3" stroke-linecap="round"/></svg>Corbeille</div>
       <div class="ico" style="left:46%;top:43%"><svg viewBox="0 0 48 40"><path d="M2 6a4 4 0 014-4h12l5 5h19a4 4 0 014 4v23a4 4 0 01-4 4H6a4 4 0 01-4-4z" fill="#8fd0ff"/><path d="M2 13h44v21a4 4 0 01-4 4H6a4 4 0 01-4-4z" fill="#b5e0ff"/></svg>Vacances</div>
 
-      <button class="pet" style="left:38%;top:7%" data-say='["Quelle vue d&apos;ici !","Ma petite tour à moi !","Tu as pensé à boire un verre d&apos;eau ? 💧"]' aria-label="Choubidoux rose assis sur une icône"><img src="img/happy-c.webp" alt=""></button>
-      <button class="pet" style="left:16%;top:47%" data-say='["Youhouuu !","On joue à la balle ?","Encore ! Encore !"]' aria-label="Choubidoux bleu"><img src="img/excited-c.webp" alt=""></button>
-      <button class="pet" style="left:66%;top:48%" data-say='["Zzz… cinq minutes encore…","Mmh… je rêvais de toi.","Bonne nuit…"]' aria-label="Choubidoux lilas qui fait la sieste"><img src="img/sleepy-c.webp" alt=""></button>
+      <button class="pet" style="left:38%;top:4.6%" data-top=".31" data-say='["Quelle vue d&apos;ici !","Ma petite tour à moi !","Tu as pensé à boire un verre d&apos;eau ? 💧"]' aria-label="Choubidoux rose assis sur une icône"><img src="img/happy-c.webp" alt=""></button>
+      <button class="pet" style="left:16%;top:47%" data-top=".30" data-say='["Youhouuu !","On joue à la balle ?","Encore ! Encore !"]' aria-label="Choubidoux bleu"><img src="img/excited-c.webp" alt=""></button>
+      <button class="pet" style="left:66%;top:48%" data-top=".47" data-say='["Zzz… cinq minutes encore…","Mmh… je rêvais de toi.","Bonne nuit…"]' aria-label="Choubidoux lilas qui fait la sieste"><img src="img/sleepy-c.webp" alt=""></button>
 
-      <div class="bubble" id="bubble" style="left:52%;top:4%">Tu as pensé à boire un verre d'eau ? 💧</div>
+      <div class="bubble hide" id="bubble">Tu as pensé à boire un verre d'eau ? 💧</div>
       <div class="bar"><i></i><i></i><i class="on"></i><i></i><i></i></div>
     </div>
   </div>
@@ -163,20 +163,28 @@
 <script>
 (() => {
   const desk = document.getElementById('desk'), bubble = document.getElementById('bubble');
+  const pets = [...desk.querySelectorAll('.pet')];
   let hideT = null;
-  desk.querySelectorAll('.pet').forEach(pet => {
-    pet.addEventListener('click', () => {
-      pet.classList.remove('hop'); void pet.offsetWidth; pet.classList.add('hop');
-      const lines = JSON.parse(pet.dataset.say);
-      bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
-      const r = pet.getBoundingClientRect(), d = desk.getBoundingClientRect();
-      bubble.style.left = Math.max(2, Math.min(56, (r.left - d.left) / d.width * 100 - 3)) + '%';
-      bubble.style.top = Math.max(2, (r.top - d.top) / d.height * 100 - 12) + '%';
-      bubble.classList.remove('hide');
-      clearTimeout(hideT); hideT = setTimeout(() => bubble.classList.add('hide'), 2600);
-    });
-  });
-  setTimeout(() => bubble.classList.add('hide'), 4000);
+  // the bubble sits right above the fluffy's head, its tail pointing at it
+  const say = (pet, text, ms) => {
+    bubble.textContent = text;
+    bubble.classList.remove('hide');
+    const r = pet.getBoundingClientRect(), d = desk.getBoundingClientRect();
+    const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+    const cx = r.left - d.left + r.width / 2, head = r.top - d.top + r.height * (+pet.dataset.top || .3);
+    const left = Math.max(8, Math.min(d.width - bw - 8, cx - bw / 2));
+    bubble.style.left = left + 'px';
+    bubble.style.top = Math.max(6, head - bh - 8) + 'px';
+    bubble.style.setProperty('--tail', Math.max(16, Math.min(bw - 16, cx - left)) + 'px');
+    clearTimeout(hideT); hideT = setTimeout(() => bubble.classList.add('hide'), ms);
+  };
+  pets.forEach(pet => pet.addEventListener('click', () => {
+    pet.classList.remove('hop'); void pet.offsetWidth; pet.classList.add('hop');
+    const lines = JSON.parse(pet.dataset.say);
+    say(pet, lines[Math.floor(Math.random() * lines.length)], 2600);
+  }));
+  const first = () => say(pets[0], "Tu as pensé à boire un verre d'eau ? 💧", 4000);
+  if (document.readyState === 'complete') first(); else addEventListener('load', first);
 })();
 </script>
 </body>
