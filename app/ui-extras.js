@@ -441,8 +441,21 @@
   document.head.appendChild(css);
   function watch() {
     const j = document.getElementById('journal'); if (!j) return;
-    const upd = () => document.documentElement.classList.toggle('jOpen', j.classList.contains('on'));
+    const upd = () => document.documentElement.classList.toggle('jOpen', j.classList.contains('on') && matchMedia('(max-width:960px)').matches);
     new MutationObserver(upd).observe(j, { attributes: true, attributeFilter: ['class'] }); upd();
+    // iPhone / Android : tant que le Journal est ouvert, un glissement du doigt ne fait defiler
+    // que la zone de liste sous le doigt, jamais la chambre
+    let y0 = 0;
+    const zone = t => t && t.closest && t.closest('#journal .log, #journal #vList, #journal #vRem, #journal .rem, #journal #lists');
+    document.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (!document.documentElement.classList.contains('jOpen')) return;
+      let z = zone(e.target);
+      while (z && z.scrollHeight <= z.clientHeight + 1) z = zone(z.parentElement);
+      if (!z) { e.preventDefault(); return; }
+      const dy = e.touches[0].clientY - y0;
+      if ((dy > 0 && z.scrollTop <= 0) || (dy < 0 && z.scrollTop + z.clientHeight >= z.scrollHeight - 1)) e.preventDefault();
+    }, { passive: false });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else setTimeout(watch, 0);
 })();
