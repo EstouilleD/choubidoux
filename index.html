@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choubidoux — une petite boule de poils sur ton bureau</title>
+<meta name="claude:search" content="Site web vitrine de Choubidoux, une app Windows de compagnons virtuels tout doux qui vivent sur le bureau. On y découvre ce que font les choubidoux, comment les données sont protégées, et on télécharge l'app. Pages aux tons pastel avec un mini bureau interactif où les créatures sautent quand on clique.">
+<meta name="description" content="Choubidoux, ce sont de petites créatures toutes douces qui vivent sur ton bureau Windows. Elles jouent, font la sieste, te parlent et te rappellent ce qui compte.">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="index.html"><img src="img/logo.png" alt="">Choubidoux</a>
+  <nav>
+    <a href="#vie">Ce qu'ils font</a>
+    <a href="#confiance">Tes données</a>
+    <a href="#questions">Questions</a>
+    <a class="btn small" href="#telecharger">Télécharger</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Une petite boule de poils qui vit sur ton bureau.</h1>
+      <p class="lead">Les choubidoux se promènent sur ton écran pendant que tu travailles. Ils jouent, font la sieste, s'assoient sur tes icônes, te parlent quand tu en as besoin et te rappellent de boire un verre d'eau.</p>
+      <a class="btn" href="#telecharger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Télécharger pour Windows</a>
+      <p class="note">Gratuit, pour Windows 10 et 11.</p>
+    </div>
+
+    <div class="desk" id="desk" aria-label="Aperçu : des choubidoux sur un bureau Windows">
+      <span class="hint">Clique sur eux !</span>
+      <div class="ico" style="left:4%;top:5%"><svg viewBox="0 0 48 40"><path d="M2 6a4 4 0 014-4h12l5 5h19a4 4 0 014 4v23a4 4 0 01-4 4H6a4 4 0 01-4-4z" fill="#ffd27a"/><path d="M2 13h44v21a4 4 0 01-4 4H6a4 4 0 01-4-4z" fill="#ffe2a3"/></svg>Photos</div>
+      <div class="ico" style="left:4%;top:27%"><svg viewBox="0 0 40 48"><path d="M4 2h22l10 10v32a2 2 0 01-2 2H4a2 2 0 01-2-2V4a2 2 0 012-2z" fill="#fff"/><path d="M26 2v10h10" fill="#e6ecf5"/><path d="M9 22h20M9 29h20M9 36h13" stroke="#9fb4d4" stroke-width="2.4" stroke-linecap="round"/></svg>Recettes</div>
+      <div class="ico" style="left:4%;top:49%"><svg viewBox="0 0 40 48"><path d="M7 12h26l-3 32H10z" fill="#e8eef7"/><path d="M4 9h32" stroke="#c9d4e6" stroke-width="3" stroke-linecap="round"/><path d="M15 5h10" stroke="#c9d4e6" stroke-width="3" stroke-linecap="round"/></svg>Corbeille</div>
+      <div class="ico" style="left:46%;top:43%"><svg viewBox="0 0 48 40"><path d="M2 6a4 4 0 014-4h12l5 5h19a4 4 0 014 4v23a4 4 0 01-4 4H6a4 4 0 01-4-4z" fill="#8fd0ff"/><path d="M2 13h44v21a4 4 0 01-4 4H6a4 4 0 01-4-4z" fill="#b5e0ff"/></svg>Vacances</div>
+
+      <button class="pet" style="left:38%;top:7%" data-say='["Quelle vue d&apos;ici !","Ma petite tour à moi !","Tu as pensé à boire un verre d&apos;eau ? 💧"]' aria-label="Choubidoux rose assis sur une icône"><img src="img/happy-c.webp" alt=""></button>
+      <button class="pet" style="left:16%;top:47%" data-say='["Youhouuu !","On joue à la balle ?","Encore ! Encore !"]' aria-label="Choubidoux bleu"><img src="img/excited-c.webp" alt=""></button>
+      <button class="pet" style="left:66%;top:48%" data-say='["Zzz… cinq minutes encore…","Mmh… je rêvais de toi.","Bonne nuit…"]' aria-label="Choubidoux lilas qui fait la sieste"><img src="img/sleepy-c.webp" alt=""></button>
+
+      <div class="bubble" id="bubble" style="left:52%;top:4%">Tu as pensé à boire un verre d'eau ? 💧</div>
+      <div class="bar"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <section id="vie">
+    <div class="wrap">
+      <div class="intro">
+        <h2>La vie d'un choubidoux</h2>
+        <p>Tout commence par un œuf. Tu le réchauffes, tu lui parles, et un jour il éclot. Ensuite, c'est ton compagnon.</p>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <img class="pic" src="img/jump-c.webp" alt="Un choubidoux orange qui saute">
+          <div>
+            <h3>Il vit sur ton écran</h3>
+            <p>En mode bureau, tes choubidoux se baladent par-dessus tes fenêtres. Attrape-les d'un double-clic, pose-les sur une icône, ou lance-les et regarde-les rebondir partout. Ils jouent aussi entre eux, à deux, à trois ou tous ensemble.</p>
+          </div>
+        </div>
+        <div class="row">
+          <img class="pic" src="img/petted-c.webp" alt="Un choubidoux vert qui se fait câliner">
+          <div>
+            <h3>Il t'écoute</h3>
+            <p>Raconte-lui ta journée, demande-lui comment il va. Il te répond avec son caractère à lui, espiègle, câlin, curieux ou rêveur, et il se souvient des petites choses que tu lui confies.</p>
+          </div>
+        </div>
+        <div class="row">
+          <img class="pic" src="img/curious-c.webp" alt="Un choubidoux jaune curieux">
+          <div>
+            <h3>Il t'aide à ne rien oublier</h3>
+            <p>Dis-lui « rappelle-moi d'appeler maman à 18 h » ou « ajoute des œufs à la liste de courses ». Il s'en occupe et te prévient au bon moment, sauf si tu as activé le mode Ne pas déranger.</p>
+          </div>
+        </div>
+        <div class="row">
+          <img class="pic" src="img/idle-c.webp" alt="Un choubidoux blanc tout doux">
+          <div>
+            <h3>Il sait se débrouiller</h3>
+            <p>Une journée chargée ? Active le mode autonomie : tes choubidoux mangent, font leur toilette, jouent et dorment tout seuls, et gardent toujours le moral.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="rares">
+        <div>
+          <h2>Et parfois, un œuf rare</h2>
+          <p>Environ un œuf sur trente cache un choubidoux pas comme les autres. Impossible de savoir à l'avance : la surprise est réservée à l'éclosion.</p>
+        </div>
+        <ul>
+          <li><span class="r1"></span>Arc-en-ciel</li>
+          <li><span class="r2"></span>Étoilé</li>
+          <li><span class="r3"></span>Lumineux</li>
+          <li><span class="r4"></span>Nacré</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="confiance">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Tes secrets restent chez toi</h2>
+        <p>On peut tout confier à un choubidoux. Alors on a pensé l'app pour que ce soit sans risque.</p>
+      </div>
+      <div class="calm">
+        <div>
+          <h3>Conversations sur ton PC</h3>
+          <p>Ce que tu dis à tes choubidoux est enregistré uniquement sur ton ordinateur, jamais sur nos serveurs.</p>
+        </div>
+        <div>
+          <h3>Aucun compte obligatoire</h3>
+          <p>Pas besoin de nom ni d'e-mail pour commencer. Tu peux ajouter ton e-mail plus tard, seulement pour retrouver tes choubidoux sur un autre PC.</p>
+        </div>
+        <div>
+          <h3>Pas de pub, pas de revente</h3>
+          <p>Tes données ne sont ni vendues ni utilisées pour de la publicité. Tu peux tout effacer en un clic depuis les réglages.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="telecharger">
+    <div class="wrap get">
+      <div class="side">
+        <h2>Adopte ton premier œuf</h2>
+        <p>Choubidoux est gratuit. Ton premier choubidoux t'attend dès l'installation.</p>
+        <!-- LIEN À REMPLACER par l'adresse du fichier d'installation -->
+        <a class="btn" href="https://github.com/EstouilleD/choubidoux/releases/latest/download/Choubidoux-Setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Télécharger pour Windows</a>
+        <p class="req">Windows 10 ou 11, avec une connexion internet pour discuter avec tes choubidoux. Réservé aux 18 ans et plus.</p>
+      </div>
+      <ol>
+        <li><div><b>Lance le fichier téléchargé</b><p>Il s'appelle « Choubidoux Setup ». Tu le trouves dans ton dossier Téléchargements.</p></div></li>
+        <li><div><b>Si Windows affiche un écran bleu</b><p>C'est normal pour une petite app indépendante. Clique sur « Informations complémentaires », puis sur « Exécuter quand même ».</p></div></li>
+        <li><div><b>Réchauffe ton œuf</b><p>Choisis sa couleur, frotte-le doucement, parle-lui. Bientôt, il éclot.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="questions">
+    <div class="wrap faq">
+      <h2>Questions</h2>
+      <details><summary>C'est vraiment gratuit ?</summary><p>Oui. Tu peux adopter ton choubidoux, en prendre soin, jouer et discuter avec lui chaque jour sans rien payer. Le nombre de messages de discussion par jour est limité, et il se recharge chaque matin.</p></details>
+      <details><summary>Est-ce que je parle à une vraie personne ?</summary><p>Non. Les choubidoux répondent grâce à une intelligence artificielle. Ils sont là pour la douceur et la compagnie, mais ne remplacent pas un professionnel ni un proche.</p></details>
+      <details><summary>Ça marche sur Mac ou sur téléphone ?</summary><p>Pour l'instant, Choubidoux fonctionne sur Windows 10 et 11. D'autres versions viendront peut-être plus tard.</p></details>
+      <details><summary>Ça ralentit mon ordinateur ?</summary><p>Non, l'app est légère. Tes choubidoux restent derrière tes fenêtres de travail, et tu peux passer en mode « Ne pas déranger » quand tu veux être tranquille.</p></details>
+      <details><summary>Comment je désinstalle ?</summary><p>Comme n'importe quelle app : Paramètres Windows, puis Applications, puis Choubidoux. Pour effacer aussi tes données en ligne, utilise d'abord « Supprimer toutes les données » dans les réglages de l'app.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 DWV Studio</span>
+    <nav>
+      <a href="mentions-legales.html">Mentions légales</a>
+      <a href="confidentialite.html">Confidentialité</a>
+      <a href="conditions.html">Conditions d'utilisation</a>
+      <a href="mailto:contact@dwv-studio.com">contact@dwv-studio.com</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const desk = document.getElementById('desk'), bubble = document.getElementById('bubble');
+  let hideT = null;
+  desk.querySelectorAll('.pet').forEach(pet => {
+    pet.addEventListener('click', () => {
+      pet.classList.remove('hop'); void pet.offsetWidth; pet.classList.add('hop');
+      const lines = JSON.parse(pet.dataset.say);
+      bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
+      const r = pet.getBoundingClientRect(), d = desk.getBoundingClientRect();
+      bubble.style.left = Math.max(2, Math.min(56, (r.left - d.left) / d.width * 100 - 3)) + '%';
+      bubble.style.top = Math.max(2, (r.top - d.top) / d.height * 100 - 12) + '%';
+      bubble.classList.remove('hide');
+      clearTimeout(hideT); hideT = setTimeout(() => bubble.classList.add('hide'), 2600);
+    });
+  });
+  setTimeout(() => bubble.classList.add('hide'), 4000);
+})();
+</script>
+</body>
+</html>
