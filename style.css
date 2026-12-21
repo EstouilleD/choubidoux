@@ -79,17 +79,6 @@ section{padding:72px 0}
 .row p{color:var(--ink-soft);max-width:34em}
 @media (max-width:700px){.row,.row:nth-child(even){grid-template-columns:1fr}.row:nth-child(even) .pic{order:0}.row .pic{width:160px}}
 
-/* rares */
-.rares{background:var(--ink);color:#fff;border-radius:var(--r-big);padding:56px;display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
-.rares p{color:#e3d9e8;margin-top:14px}
-.rares ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.rares li{display:flex;align-items:center;gap:12px;font:500 18px var(--display)}
-.rares li span{width:34px;height:34px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
-.r1{background:conic-gradient(#ff8a9a,#ffd45e,#8fe3a8,#8ec8ff,#c9a0ff,#ff8a9a)}
-.r2{background:radial-gradient(circle at 30% 30%,#fff 0 6%,transparent 7%),radial-gradient(circle at 65% 60%,#fff 0 5%,transparent 6%),#4048a0}
-.r3{background:radial-gradient(circle,#fffbd6,#ffd45e 60%,#f5b93a);box-shadow:0 0 18px #ffd45e!important}
-.r4{background:linear-gradient(135deg,#fdfbff,#f0e4ff 40%,#e2f4ff 70%,#fff4ea)}
-@media (max-width:800px){.rares{grid-template-columns:1fr;padding:36px 28px}}
 
 /* privacy */
 .calm{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:40px}
