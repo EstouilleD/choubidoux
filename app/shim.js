@@ -8,7 +8,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'choubi-web-auth' }
 });
 const supa = () => sb;
-const WEB_VERSION = '0.4.2.12212102';
+const WEB_VERSION = '0.4.2.12221204';
 
 // ---- Connexion : obligatoire sur le web (on retrouve ses choubidoux avec son email) ----
 let readyResolve; const ready = new Promise(r => { readyResolve = r; });

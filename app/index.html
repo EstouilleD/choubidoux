@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Choubidoux</title>
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#fbf7f2"><meta name="robots" content="noindex"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script src="shim.js?v=0.4.2.12212104"></script><script type="application/json" id="claude-artifacts-manifest">{"permissions":["overlay","notifications","menu-bar","shortcuts"]}</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#fbf7f2"><meta name="robots" content="noindex"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script src="shim.js?v=0.4.2.12221204"></script><script type="application/json" id="claude-artifacts-manifest">{"permissions":["overlay","notifications","menu-bar","shortcuts"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -174,9 +174,9 @@ input[type=text]{flex:1;font:16px Nunito,sans-serif;min-height:46px;border-radiu
 </head>
 <body>
 <script src="i18n.js"></script>
-<script src="dnd.js?v=0.4.2.12212104"></script>
-<script src="ui-extras.js?v=0.4.2.12212104"></script>
-<script src="account.js?v=0.4.2.12212104"></script>
+<script src="dnd.js?v=0.4.2.12221204"></script>
+<script src="ui-extras.js?v=0.4.2.12221204"></script>
+<script src="account.js?v=0.4.2.12221204"></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 7.5c-2-2-7.5-2-7.5 4.5S8.5 22 12 20c3.5 2 7.5-2 7.5-8S14 5.5 12 7.5z"/><path d="M12 7.5c0-2.5 1-4 3-4.5"/></symbol>
 <symbol id="i-energy" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
@@ -840,12 +840,13 @@ You CAN keep lists and reminders for your human: they appear in their app (Journ
 Their lists: ${(S.lists||[]).length?S.lists.map(L=>`"${L.name}": ${L.items.length?L.items.map(i=>i.t+(i.done?' (done)':'')).join(', '):'empty'}`).join(' | '):'none yet'}.
 If they ask you to make a list, add to or remove from a list (shopping list, to-do, packing…), or they send items just after talking about a list, fill "list" with the list's name (reuse an existing name when it fits; otherwise a short clear name, in their language) and the items, each item short, in their words. Then confirm cutely what you added.
 If they say an item is done, bought or finished, or ask you to tick it off ("coche…", "j'ai acheté…", "c'est fait"), put those items in "check"; to untick, put them in "uncheck". For "check", "uncheck" and "remove", copy the list name and the items exactly as they are written in "Their lists" above. Only say an item is ticked off if you filled "check".
+"list" can also be an ARRAY of these objects, one per list, to change several lists at once. To delete a whole list: {"name":"…","delete":true}. To rename a list: add "rename":"new name". To MERGE two lists (e.g. "fusionne la to do et le planning"): put every item of the second list into "add" of the first list (copy them exactly, keep times like "16h30 :" in the item; items already done go in "check" too), then delete the second list, e.g. "list":[{"name":"To do","add":["…","…"]},{"name":"Planning","delete":true}]. Only say lists are merged if you did this.
 If they ask you to remind them of something, create a reminder. For a delay ("in 20 minutes", "in 2 hours") set "inMinutes" to the number of minutes. For a clock time or a day, set "when" to their LOCAL wall-clock time as "YYYY-MM-DDTHH:MM" with no time zone, exactly as their clock above reads (if no time is given, use 09:00; if that time has already passed today, use the next day). Confirm it in your own words with the same time.
 If they tell you a lasting, non-sensitive fact about themselves (first name, likes, an upcoming event), return it as a very short memory.
 Recent conversation:
 ${hist}
 LANGUAGE RULE: write \"reply\" (and any list items or reminder text) in the same language as the human's latest message above. Never answer in English to a message written in French. In French, write natural, simple, everyday spoken French from France, like a cute friend texting: no word-for-word translations from English, no rare or old-fashioned words.
-Reply ONLY with this JSON: {"reply":"…","reminder":null or {"text":"…","when":"YYYY-MM-DDTHH:MM" or null,"inMinutes":number or null},"list":null or {"name":"…","add":["…"],"remove":["…"],"check":["…"],"uncheck":["…"]},"memory":null or "…","alert":null or "distress" or "violence" or "child"}`}
+Reply ONLY with this JSON: {"reply":"…","reminder":null or {"text":"…","when":"YYYY-MM-DDTHH:MM" or null,"inMinutes":number or null},"list":null or {"name":"…","add":["…"],"remove":["…"],"check":["…"],"uncheck":["…"],"rename":"…","delete":true} or an array of such objects,"memory":null or "…","alert":null or "distress" or "violence" or "child"}`}
 const RISK={distress:/suicid|kill myself|end it all|want to die|no reason to live|hurt myself|self.?harm|cutting myself|me tuer|en finir|mourir|me faire du mal|scarif/i,
   violence:/hits? me|beats? me|abus|rape|assault|harass|threaten|violen|me frapp|me bat|battu|viol[ée]|agress|harc[eè]l|menac/i,
   child:/(child|kid|son|daughter|enfant|fille|fils)[^.]{0,40}(hit|beat|touch|abus|hurt|frapp|maltrait|bat)/i};
@@ -861,7 +862,7 @@ async function askPet(p,t,loc,group){try{intoView(p)}catch(e){}let woke=false;if
   if(!sample){p.chat.push({at:Date.now(),r:'sys',t:'Its voice isn\'t available here right now (no connection to Claude in this window). Try again in a moment, or open the app on claude.ai.'});renderLog();say(p,showHist?'…?':'I can\'t talk right now… (no connection to Claude)',showHist?2000:4500);dtLast('No connection to Claude in this window. Close and reopen the app.');return loc}
   p._think=true;sync3d();try{intoView(p)}catch(e){}say(p,'…',60000);dtLast(p.name+' is thinking…');let al=loc;const ac=new AbortController();
   try{let out=await Promise.race([sample.json(prompt(p),{modelTier:'quick',cache:false,signal:ac.signal}),new Promise((_,rej)=>setTimeout(()=>{ac.abort();rej({code:'timeout'})},30000))]);if(typeof out==='string')out=JSON.parse(out);
-    const rep=String(out&&out.reply||'…').slice(0,600);p.chat.push({at:Date.now(),r:'p',t:rep});const shown=say(p,rep);dtLast(shown===false?rep:'',p.name);p.xp+=2;p.st.mood=clamp(p.st.mood+2);p.lastFun=Date.now();
+    const rep=String(out&&out.reply||'…').slice(0,600);p.chat.push({at:Date.now(),r:'p',t:rep});const shown=showHist&&$('#deskTalk').style.display!=='none'?(say(p,'💬',1800),false):say(p,rep);dtLast(shown===false?rep:'',p.name);p.xp+=2;p.st.mood=clamp(p.st.mood+2);p.lastFun=Date.now();
     if(['distress','violence','child'].includes(out.alert))al=out.alert;
     if(out.list){const n=applyList(out.list);if(n){p.chat.push({at:Date.now(),r:'sys',t:n});setTimeout(()=>dtLast(n),60)}}
     if(out.memory&&typeof out.memory==='string'&&!SENS.test(out.memory)){S.memories.push(out.memory.slice(0,120));S.memories=S.memories.slice(-25)}
@@ -943,13 +944,17 @@ function findList(name,items){const Ls=S.lists||[];if(!Ls.length)return null;con
   const withItems=Ls.filter(l=>items.some(t=>findItem(l,t)));if(withItems.length===1)return withItems[0];
   return Ls.length===1&&!name?Ls[0]:null}
 function listOf(name,make){S.lists=S.lists||[];const n=norm(name)||'my list';let L=S.lists.find(l=>norm(l.name)===n)||findList(name,[]);if(!L&&make){L={id:Date.now()+Math.floor(Math.random()*999),name:String(name||'My list').slice(0,40),items:[]};S.lists.push(L)}return L}
-function applyList(o){if(!o||typeof o!=='object')return'';const arr=v=>(Array.isArray(v)?v:v?[v]:[]).map(x=>String(x).trim().slice(0,80)).filter(Boolean);
+function applyList(o){if(Array.isArray(o))return o.slice(0,6).map(applyList).filter(Boolean).join('\n');if(!o||typeof o!=='object')return'';
+  if(o.delete){const D=findList(o.name,[]);if(!D)return'';tomb('L',D.id);D.items.forEach(i=>tomb('l',D.id+'|'+norm(i.t)));S.lists=S.lists.filter(l=>l!==D);renderLists();return '🗑️ '+D.name}
+  if(o.rename&&!o.add&&!o.remove&&!o.check&&!o.uncheck){const R=findList(o.name,[]);if(!R)return'';const old=R.name;R.name=String(o.rename).trim().slice(0,40)||old;renderLists();return '📝 '+old+' → '+R.name}
+  const arr=v=>(Array.isArray(v)?v:v?[v]:[]).map(x=>String(x).trim().slice(0,80)).filter(Boolean);
   const add=arr(o.add),rem=arr(o.remove),chk=arr(o.check),unc=arr(o.uncheck);if(!add.length&&!rem.length&&!chk.length&&!unc.length)return'';
   const L=add.length?listOf(o.name,true):findList(o.name,[...rem,...chk,...unc]);if(!L)return'';
   add.forEach(t=>{if(!L.items.some(i=>norm(i.t)===norm(t)))L.items.push({t,done:false,at:Date.now()})});
   rem.forEach(t=>{const i=findItem(L,t);if(i){tomb('l',L.id+'|'+norm(i.t));L.items=L.items.filter(x=>x!==i)}});
   chk.forEach(t=>{const i=findItem(L,t);if(i)i.done=true});
   unc.forEach(t=>{const i=findItem(L,t);if(i)i.done=false});
+  if(o.rename){const nn=String(o.rename).trim().slice(0,40);if(nn)L.name=nn}
   renderLists();return '📝 '+L.name+(add.length?': + '+add.join(', '):'')+(rem.length?' − '+rem.join(', '):'')+(chk.length?' ✓ '+chk.join(', '):'')+(unc.length?' ○ '+unc.join(', '):'')}
 function listsHTML(){const Ls=(S.lists||[]);if(!Ls.length)return'<p class="empty">No lists yet. Tell a fluffy: "start a shopping list: milk, bread".</p>';
   return Ls.map(L=>`<div class="lst"><div class="lh"><b>${esc(L.name)}</b><button data-lclear="${L.id}" title="Remove ticked items">Clear ✓</button><button data-ldel="${L.id}" title="Delete list" aria-label="Delete list">×</button></div>`+
@@ -1176,12 +1181,12 @@ function drawTalk(){if($('#deskTalk').style.display==='none')return;const p=cur(
   let src;if(talkAll){src=[];S.pets.filter(x=>!x.guest).forEach(x=>(x.chat||[]).slice(-6).forEach((m,k)=>src.push({...m,name:x.name,k:k+(x.chat.length-6)})));src=src.filter((m,i,arr)=>!(m.r!=='p'&&arr.findIndex(o=>o.r===m.r&&o.t===m.t)!==i)).slice(-8)}else src=p?(p.chat||[]).slice(-6):[];
   $('#dtLog').replaceChildren(...src.map(m=>{const d=document.createElement('div');d.className='m '+m.r;d.textContent=(talkAll&&m.r==='p'?m.name+': ':'')+m.t;return d}));$('#dtLog').scrollTop=1e9;
   $('#dtMsg').placeholder=talkAll?'Say something to everyone…':p?(p.guest?`${p.name} is just visiting`:`Say something to ${p.name}…`):'Say something…';$('#dtMsg').disabled=!talkAll&&(!p||!!p.guest)}
-const openTalk=on=>{$('#deskTalk').style.display=on?'flex':'none';if(on){$('#deskLists').style.display='none';$('#deskCare').style.display='none';$('#deskTreas').style.display='none';drawTalk();comeNear(cur());setTimeout(()=>$('#dtMsg').focus(),50)}};
+const openTalk=on=>{$('#deskTalk').style.display=on?'flex':'none';if(!on&&showHist){showHist=false;applyHist()}if(on){$('#deskLists').style.display='none';$('#deskCare').style.display='none';$('#deskTreas').style.display='none';drawTalk();comeNear(cur());setTimeout(()=>$('#dtMsg').focus(),50)}};
 const comeNear=p=>{if(p&&!p.asleep&&!p.away&&free(p)){const s=scr(p.id);moveTo(p,Math.max(80,W()-460-(s?s.w*.7:100)),.9)}};
 $('#dtPets').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;if(b.dataset.id==='all'){talkAll=true;drawTalk();S.pets.filter(x=>!x.guest&&!x.away&&!x.asleep).forEach((x,i)=>setTimeout(()=>say(x,pick1(['Yes?','We\'re listening!','Hi!']),1200),i*250));$('#dtMsg').focus();return}talkAll=false;focusOn(b.dataset.id);const p=cur();if(p&&p.away){comeBack(p,true);drawTalk();return}comeNear(p);if(p&&!p.asleep)say(p,pick1(['Yes?','Me?','Hi!']),1200);drawTalk();$('#dtMsg').focus()});
-let showHist=false;try{showHist=localStorage.getItem('proto_hist')==='1'}catch(e){}
+let showHist=false;
 const applyHist=()=>{$('#deskTalk').classList.toggle('nohist',!showHist);$('#dtHist').setAttribute('aria-pressed',showHist)};applyHist();
-$('#dtHist').addEventListener('click',()=>{showHist=!showHist;try{localStorage.setItem('proto_hist',showHist?'1':'0')}catch(e){}applyHist();drawTalk()});
+$('#dtHist').addEventListener('click',()=>{showHist=!showHist;applyHist();drawTalk()});
 $('#dpTalk').addEventListener('click',()=>openTalk($('#deskTalk').style.display==='none'));
 $('#dtForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#dtMsg').value.trim();if(!t)return;$('#dtMsg').value='';dtLast(sample?'Sending…':'No connection to Claude in this window yet. Close the app and open it again.');sendMessage(t).catch(err=>dtLast('Error: '+String(err&&err.message||err).slice(0,100)));setTimeout(drawTalk,30)});
 $('#dtMsg').addEventListener('keydown',e=>{if(e.key==='Escape')openTalk(false)});

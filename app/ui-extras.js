@@ -459,3 +459,16 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else setTimeout(watch, 0);
 })();
+
+// ---- Fenetre de discussion du bureau : historique compact, deroule seulement sur demande ----
+(() => {
+  const css = document.createElement('style');
+  css.textContent =
+    '#dtHist::after{content:" ▾";font-size:11px}#dtHist[aria-pressed=true]::after{content:" ▴"}' +
+    '#deskTalk .dtLog{max-height:min(46vh,380px);gap:6px;padding:2px 4px 2px 0;overscroll-behavior:contain}' +
+    '#deskTalk .dtLog .m{max-width:88%;font-size:14px;line-height:1.4;padding:6px 11px;margin-left:0}' +
+    '#deskTalk .dtLog .m.p{font:700 14px/1.35 "Comic Neue",cursive;border-width:1.5px;border-radius:14px}' +
+    '#deskTalk .dtLog .m.p::before,#deskTalk .dtLog .m.p::after{display:none}' +
+    '#deskTalk .dtLog .m.sys{font-size:12.5px}';
+  document.head.appendChild(css);
+})();
