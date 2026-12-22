@@ -34,7 +34,7 @@
     </div>
 
     <div class="desk" id="desk" aria-label="Aperçu : des choubidoux sur un bureau Windows">
-      <span class="hint">Clique sur eux !</span>
+      <span class="hint">Attrape-les, lance-les, caresse-les !</span>
       <div class="ico" style="left:4%;top:5%"><svg viewBox="0 0 48 40"><path d="M2 6a4 4 0 014-4h12l5 5h19a4 4 0 014 4v23a4 4 0 01-4 4H6a4 4 0 01-4-4z" fill="#ffd27a"/><path d="M2 13h44v21a4 4 0 01-4 4H6a4 4 0 01-4-4z" fill="#ffe2a3"/></svg>Photos</div>
       <div class="ico" style="left:4%;top:27%"><svg viewBox="0 0 40 48"><path d="M4 2h22l10 10v32a2 2 0 01-2 2H4a2 2 0 01-2-2V4a2 2 0 012-2z" fill="#fff"/><path d="M26 2v10h10" fill="#e6ecf5"/><path d="M9 22h20M9 29h20M9 36h13" stroke="#9fb4d4" stroke-width="2.4" stroke-linecap="round"/></svg>Recettes</div>
       <div class="ico" style="left:4%;top:49%"><svg viewBox="0 0 40 48"><path d="M7 12h26l-3 32H10z" fill="#e8eef7"/><path d="M4 9h32" stroke="#c9d4e6" stroke-width="3" stroke-linecap="round"/><path d="M15 5h10" stroke="#c9d4e6" stroke-width="3" stroke-linecap="round"/></svg>Corbeille</div>
@@ -42,7 +42,7 @@
 
       <button class="pet" style="left:38%;top:4.6%" data-top=".31" data-say='["Quelle vue d&apos;ici !","Ma petite tour à moi !","Tu as pensé à boire un verre d&apos;eau ? 💧"]' aria-label="Choubidoux rose assis sur une icône"><img src="img/happy-c.webp" alt=""></button>
       <button class="pet" style="left:16%;top:47%" data-top=".30" data-say='["Youhouuu !","On joue à la balle ?","Encore ! Encore !"]' aria-label="Choubidoux bleu"><img src="img/excited-c.webp" alt=""></button>
-      <button class="pet" style="left:66%;top:48%" data-top=".47" data-say='["Zzz… cinq minutes encore…","Mmh… je rêvais de toi.","Bonne nuit…"]' aria-label="Choubidoux lilas qui fait la sieste"><img src="img/sleepy-c.webp" alt=""></button>
+      <button class="pet" style="left:66%;top:48%" data-top=".47" data-say='["Zzz… cinq minutes encore…","Mmh… je rêvais de toi.","Bonne nuit…"]' data-sleepy="1" aria-label="Choubidoux lilas qui fait la sieste"><img src="img/sleepy-c.webp" alt=""></button>
 
       <div class="bubble hide" id="bubble">Tu as pensé à boire un verre d'eau ? 💧</div>
       <div class="bar"><i></i><i></i><i class="on"></i><i></i><i></i></div>
@@ -173,11 +173,17 @@
 (() => {
   const desk = document.getElementById('desk'), bubble = document.getElementById('bubble');
   const pets = [...desk.querySelectorAll('.pet')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let hideT = null;
-  // the bubble sits right above the fluffy's head, its tail pointing at it
+  // la bulle se place juste au-dessus de la tete du choubidoux, la pointe vers lui
+  let owner = null;
   const say = (pet, text, ms) => {
     bubble.textContent = text;
     bubble.classList.remove('hide');
+    owner = pet; aim(pet);
+    clearTimeout(hideT); hideT = setTimeout(() => { bubble.classList.add('hide'); owner = null; }, ms);
+  };
+  const aim = pet => {
     const r = pet.getBoundingClientRect(), d = desk.getBoundingClientRect();
     const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
     const cx = r.left - d.left + r.width / 2, head = r.top - d.top + r.height * (+pet.dataset.top || .3);
@@ -185,13 +191,122 @@
     bubble.style.left = left + 'px';
     bubble.style.top = Math.max(6, head - bh - 8) + 'px';
     bubble.style.setProperty('--tail', Math.max(16, Math.min(bw - 16, cx - left)) + 'px');
-    clearTimeout(hideT); hideT = setTimeout(() => bubble.classList.add('hide'), ms);
   };
-  pets.forEach(pet => pet.addEventListener('click', () => {
-    pet.classList.remove('hop'); void pet.offsetWidth; pet.classList.add('hop');
-    const lines = JSON.parse(pet.dataset.say);
-    say(pet, lines[Math.floor(Math.random() * lines.length)], 2600);
-  }));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const LINES = {
+    grab: ['Wouhou, je vole !', 'Hé ! Doucement 😆', 'Où on va ?', 'Hihi, ça chatouille !'],
+    land: ['Boing !', 'Encore, encore !', 'Ouf, atterrissage réussi.', 'Ma tête tourne…'],
+    wall: ['Aïe, le mur !', 'Oups !'],
+    pet: ['Mmmh… encore 💗', 'Ronron…', 'J\'adore les câlins !', 'Juste là, oui !'],
+    wake: ['Hein ? Quoi ? Je dormais !', 'Pas déjà le matin…']
+  };
+
+  // ---- petite physique : on attrape, on lance, ca rebondit ----
+  const S = pets.map(el => ({ el, x: 0, y: 0, vx: 0, vy: 0, held: false, free: false, sx: 1, sy: 1, rub: 0, lastRub: 0 }));
+  const box = () => desk.getBoundingClientRect();
+  const floorY = (st) => box().height * 0.91 - st.el.offsetHeight * 0.93;   // juste au-dessus de la barre des taches
+  function liberate(st) {   // on passe des positions de depart (en %) a des positions libres en pixels
+    if (st.free) return;
+    const d = box(), r = st.el.getBoundingClientRect();
+    st.x = r.left - d.left; st.y = r.top - d.top; st.free = true;
+    st.el.style.left = '0'; st.el.style.top = '0';
+    place(st);
+  }
+  function place(st) {
+    st.el.style.transform = `translate(${st.x}px,${st.y}px) scale(${st.sx},${st.sy})`;
+    if (owner === st.el) aim(st.el);   // la bulle suit le choubidoux
+  }
+  let raf = 0, last = 0;
+  function tick(t) {
+    const dt = Math.min(0.033, (t - (last || t)) / 1000); last = t;
+    const d = box(), g = d.height * 3.4;
+    let moving = false;
+    S.forEach(st => {
+      if (!st.free) return;
+      st.sx += (1 - st.sx) * 0.18; st.sy += (1 - st.sy) * 0.18;
+      if (st.held) { place(st); moving = true; return; }
+      const w = st.el.offsetWidth, fy = floorY(st);
+      if (st.y < fy - 0.5 || Math.abs(st.vy) > 1 || Math.abs(st.vx) > 1) {
+        st.vy += g * dt; st.x += st.vx * dt; st.y += st.vy * dt;
+        if (st.x < -w * 0.15) { st.x = -w * 0.15; st.vx = Math.abs(st.vx) * 0.6; st.sx = 0.8; st.sy = 1.15; if (Math.random() < .4) say(st.el, pick(LINES.wall), 1400); }
+        if (st.x > d.width - w * 0.85) { st.x = d.width - w * 0.85; st.vx = -Math.abs(st.vx) * 0.6; st.sx = 0.8; st.sy = 1.15; if (Math.random() < .4) say(st.el, pick(LINES.wall), 1400); }
+        if (st.y < -st.el.offsetHeight * 0.2) { st.y = -st.el.offsetHeight * 0.2; st.vy = Math.abs(st.vy) * 0.5; }
+        if (st.y > fy) {
+          const hard = st.vy > d.height * 1.2;
+          st.y = fy;
+          if (st.vy > d.height * 0.35) { st.sx = hard ? 1.35 : 1.18; st.sy = hard ? 0.68 : 0.84; st.vy = -st.vy * 0.42; }
+          else { st.vy = 0; if (st._fell) { st._fell = false; if (Math.random() < .55) setTimeout(() => say(st.el, pick(LINES.land), 1600), 120); } }
+          st.vx *= 0.82;
+          if (Math.abs(st.vx) < 8) st.vx = 0;
+        }
+        moving = true;
+      }
+      if (Math.abs(st.sx - 1) > 0.01) moving = true;
+      place(st);
+    });
+    raf = moving ? requestAnimationFrame(tick) : 0;
+    if (!raf) last = 0;
+  }
+  const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  addEventListener('resize', () => S.forEach(st => { if (st.free && !st.held) { st.y = Math.min(st.y, floorY(st)); st.x = Math.min(st.x, box().width - st.el.offsetWidth * 0.85); st.vy = 1; } }) || wake());
+
+  // ---- coeurs quand on le caresse ----
+  function heart(st, e) {
+    const d = box(), h = document.createElement('span');
+    h.className = 'heart'; h.textContent = pick(['💗', '💕', '✨']);
+    h.style.left = (e.clientX - d.left) + 'px'; h.style.top = (e.clientY - d.top) + 'px';
+    desk.append(h); setTimeout(() => h.remove(), 1100);
+  }
+
+  S.forEach(st => {
+    const el = st.el;
+    let down = null, moved = false, hist = [];
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      liberate(st);
+      down = { x: e.clientX, y: e.clientY, ox: e.clientX - box().left - st.x, oy: e.clientY - box().top - st.y };
+      moved = false; hist = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', e => {
+      if (down) {
+        if (!moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) {
+          moved = true; st.held = true; st.vx = st.vy = 0; el.classList.add('held');
+          say(el, el.dataset.sleepy && !st.woke ? pick(LINES.wake) : pick(LINES.grab), 1500); st.woke = true; wake();
+        }
+        if (moved) {
+          const d = box();
+          st.x = e.clientX - d.left - down.ox; st.y = e.clientY - d.top - down.oy;
+          st.sx = 0.92; st.sy = 1.1;
+          hist.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (hist.length > 6) hist.shift();
+        }
+        return;
+      }
+      // souris qui frotte le choubidoux sans cliquer : caresse
+      if (e.pointerType !== 'mouse') return;
+      const now = performance.now();
+      st.rub += Math.abs(e.movementX) + Math.abs(e.movementY);
+      if (now - st.lastRub > 140 && st.rub > 40) { st.lastRub = now; st.rub = 0; heart(st, e); if (Math.random() < .18) say(el, pick(LINES.pet), 1500); }
+    });
+    const up = e => {
+      if (!down) return;
+      down = null;
+      if (moved) {
+        st.held = false; el.classList.remove('held');
+        const a = hist[0], b = hist[hist.length - 1], dt = Math.max(16, b.t - a.t) / 1000;
+        const cap = box().width * 3;
+        st.vx = Math.max(-cap, Math.min(cap, (b.x - a.x) / dt)); st.vy = Math.max(-cap, Math.min(cap, (b.y - a.y) / dt));
+        st._fell = true; wake();
+      } else {
+        el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
+        say(el, pick(JSON.parse(el.dataset.say)), 2600);
+      }
+    };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); say(el, pick(JSON.parse(el.dataset.say)), 2600); } });
+  });
+  if (reduce) S.forEach(st => st.el.style.transition = 'none');
   const first = () => say(pets[0], "Tu as pensé à boire un verre d'eau ? 💧", 4000);
   if (document.readyState === 'complete') first(); else addEventListener('load', first);
 })();
