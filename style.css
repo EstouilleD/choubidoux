@@ -127,3 +127,15 @@ footer a{color:var(--ink-soft)}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (max-width:600px){.desk .hint{display:none}}
+
+/* Version telephone */
+.get .phone{display:flex;gap:20px;align-items:center;margin-top:28px;padding:20px;border-radius:24px;background:#fff;box-shadow:0 10px 30px -22px rgba(107,58,42,.45)}
+.get .phone h3{font:600 20px var(--display);margin:0 0 8px}
+.get .phone p{font-size:15px;line-height:1.5;margin:0 0 10px;color:var(--ink-soft)}
+.get .phone .btn{margin-top:6px}
+.btn.alt{background:#fff;color:var(--coral-deep);border:2px solid var(--coral);box-shadow:0 6px 0 var(--coral)}
+.btn.alt:hover{box-shadow:0 4px 0 var(--coral)}
+.get .phone figure{margin:0;flex:none;width:132px;text-align:center}
+.get .phone .qr{width:132px;height:132px;display:block;border-radius:12px}
+.get .phone figcaption{font-size:12.5px;line-height:1.35;color:var(--ink-soft);margin-top:6px}
+@media(max-width:760px){.get .phone{flex-direction:column;align-items:flex-start}.get .phone figure{display:none}}
